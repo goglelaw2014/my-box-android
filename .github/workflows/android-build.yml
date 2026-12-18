@@ -43,8 +43,7 @@ jobs:
           if [ -n "$LIBV2RAY_URL" ]; then
             curl -fsSL -o app/libs/libv2ray.aar "$LIBV2RAY_URL"
           else
-            URL=$(curl -fsSL https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest | jq -r '.assets[] | select(.name | endswith(".aar")) | .browser_download_url' | head -n 1)
-            curl -fsSL -o app/libs/libv2ray.aar "$URL"
+            curl -fsSL -o app/libs/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/latest/download/libv2ray.aar
           fi
 
       - name: Run unit tests
@@ -54,22 +53,19 @@ jobs:
         run: gradle :app:assembleDebug
 
       - name: Build Release APK (if signing secrets are configured)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
-          cat <<EOF > keystore.properties
-          storeFile=release.keystore
-          storePassword=$KEYSTORE_PASSWORD
-          keyAlias=$KEY_ALIAS
-          keyPassword=$KEY_PASSWORD
-          EOF
-          gradle :app:assembleRelease
-          rm -f release.keystore keystore.properties
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+            printf "storeFile=release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" \
+              "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+            gradle :app:assembleRelease
+            rm -f release.keystore keystore.properties
+          fi
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
