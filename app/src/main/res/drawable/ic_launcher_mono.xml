@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Themed icons use only the alpha channel: faces are translucent, the V is solid. -->
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.9"
+        android:pathData="M54,25.1 L79.5,37.9 L54,50.6 L28.5,37.9 Z" />
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.45"
+        android:pathData="M28.5,37.9 L54,50.6 L54,82.9 L28.5,70.2 Z" />
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.65"
+        android:pathData="M79.5,37.9 L54,50.6 L54,82.9 L79.5,70.2 Z" />
+    <path
+        android:pathData="M38,57 L54,75 L70,57"
+        android:strokeColor="#000000"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
