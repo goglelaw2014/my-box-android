@@ -47,7 +47,18 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: gradle :app:assembleDebug
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --no-daemon 2>&1 | tee build.log
+
+      - name: Publish failure log
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-log
+          name: CI Failure Log
+          prerelease: true
+          files: build.log
 
       - name: Run unit tests
         run: gradle :app:testDebugUnitTest
