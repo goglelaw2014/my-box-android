@@ -1,0 +1,18 @@
+*.apk
+*.aab
+*.ap_
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+
+# Prebuilt binaries & geo databases (downloaded in CI)
+app/libs/libv2ray.aar
+app/src/main/assets/geoip.dat
+app/src/main/assets/geosite.dat
+
+# Signing secrets
+keystore.properties
+release.keystore
