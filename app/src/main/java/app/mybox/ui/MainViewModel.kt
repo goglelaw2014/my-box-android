@@ -251,14 +251,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         GlassStyle.enabled = on
     }
 
-    fun setGlassBlur(dp: Float) {
+    fun updateGlassBlur(dp: Float) {
         val v = dp.coerceIn(0f, 32f)
         glassBlur = v
         store.glassBlur = v
         GlassStyle.blurDp = v
     }
 
-    fun setGlassAlpha(alpha: Float) {
+    fun updateGlassAlpha(alpha: Float) {
         val v = alpha.coerceIn(0.08f, 0.85f)
         glassAlpha = v
         store.glassAlpha = v
@@ -267,8 +267,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun resetGlass() {
         chooseGlassEnabled(true)
-        setGlassBlur(18f)
-        setGlassAlpha(0.26f)
+        updateGlassBlur(18f)
+        updateGlassAlpha(0.26f)
     }
 
     fun chooseBypass(on: Boolean) {

@@ -222,12 +222,12 @@ internal fun ColorsScreen(vm: MainViewModel, onBack: () -> Unit) {
                                 Text(tr(R.string.glass_blur), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = textTint)
                                 Text("${vm.glassBlur.toInt()} dp", style = MaterialTheme.typography.labelMedium, fontFamily = FontFamily.Monospace, color = accentTint)
                             }
-                            Slider(vm.glassBlur, vm::setGlassBlur, valueRange = 0f..32f)
+                            Slider(vm.glassBlur, vm::updateGlassBlur, valueRange = 0f..32f)
                             Row(Modifier.fillMaxWidth()) {
                                 Text(tr(R.string.glass_transparency), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = textTint)
                                 Text("${(vm.glassAlpha * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, fontFamily = FontFamily.Monospace, color = accentTint)
                             }
-                            Slider(vm.glassAlpha, vm::setGlassAlpha, valueRange = 0.08f..0.85f)
+                            Slider(vm.glassAlpha, vm::updateGlassAlpha, valueRange = 0.08f..0.85f)
                         }
                     }
                 }
