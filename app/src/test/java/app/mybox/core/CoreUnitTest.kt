@@ -80,10 +80,11 @@ class CoreUnitTest {
             ),
         )
 
-        val dnsServers = cfg.getJSONObject("dns").getJSONArray("servers").toString()
-        assertTrue(dnsServers.contains("full:1.myhost.com"))
-        assertTrue(dnsServers.contains("https://dns.quad9.net/dns-query"))
-        assertTrue(dnsServers.contains("https://1.1.1.1/dns-query"))
+        val dnsArray = cfg.getJSONObject("dns").getJSONArray("servers")
+        val dnsItems = (0 until dnsArray.length()).map { dnsArray.get(it).toString() }
+        assertTrue(dnsItems.any { it.contains("full:1.myhost.com") })
+        assertTrue(dnsItems.contains("https://dns.quad9.net/dns-query"))
+        assertTrue(dnsItems.contains("https://1.1.1.1/dns-query"))
 
         val outbounds = cfg.getJSONArray("outbounds")
         assertEquals("fragment", outbounds.getJSONObject(0).getJSONObject("streamSettings").getJSONObject("sockopt").getString("dialerProxy"))

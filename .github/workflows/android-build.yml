@@ -51,6 +51,11 @@ jobs:
           set -o pipefail
           gradle :app:assembleDebug --no-daemon 2>&1 | tee build.log
 
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --no-daemon 2>&1 | tee -a build.log
+
       - name: Publish failure log
         if: failure()
         uses: softprops/action-gh-release@v2
@@ -59,9 +64,6 @@ jobs:
           name: CI Failure Log
           prerelease: true
           files: build.log
-
-      - name: Run unit tests
-        run: gradle :app:testDebugUnitTest
 
       - name: Build Release APK (if signing secrets are configured)
         env:
