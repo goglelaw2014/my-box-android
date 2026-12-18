@@ -1,0 +1,93 @@
+name: Android Build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Download geoip.dat and geosite.dat
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fsSL -o app/src/main/assets/geoip.dat https://github.com/Chocolate4U/Iran-v2ray-rules/releases/latest/download/geoip.dat
+          curl -fsSL -o app/src/main/assets/geosite.dat https://github.com/Chocolate4U/Iran-v2ray-rules/releases/latest/download/geosite.dat
+
+      - name: Download libv2ray.aar
+        env:
+          LIBV2RAY_URL: ${{ secrets.LIBV2RAY_URL }}
+        run: |
+          mkdir -p app/libs
+          if [ -n "$LIBV2RAY_URL" ]; then
+            curl -fsSL -o app/libs/libv2ray.aar "$LIBV2RAY_URL"
+          else
+            URL=$(curl -fsSL https://api.github.com/repos/2dust/AndroidLibXrayLite/releases/latest | jq -r '.assets[] | select(.name | endswith(".aar")) | .browser_download_url' | head -n 1)
+            curl -fsSL -o app/libs/libv2ray.aar "$URL"
+          fi
+
+      - name: Run unit tests
+        run: gradle :app:testDebugUnitTest
+
+      - name: Build Debug APK
+        run: gradle :app:assembleDebug
+
+      - name: Build Release APK (if signing secrets are configured)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+          cat <<EOF > keystore.properties
+          storeFile=release.keystore
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          gradle :app:assembleRelease
+          rm -f release.keystore keystore.properties
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mybox-android-apks
+          path: app/build/outputs/apk/**/*.apk
+
+      - name: Publish APK to GitHub Release (latest)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: MY BOX Android (Latest)
+          make_latest: true
+          files: app/build/outputs/apk/**/*.apk
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/**/*.apk
