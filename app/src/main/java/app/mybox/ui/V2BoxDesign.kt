@@ -539,6 +539,7 @@ private fun ConfigsTab(ui: HomeUi) {
                         }
                     },
                 )
+                val activeSub = selectedGroup?.sub
                 if (activeTab == TAB_ALL && vm.subscriptions.isNotEmpty()) {
                     ActionPill(
                         icon = Icons.Default.Refresh,
@@ -546,12 +547,12 @@ private fun ConfigsTab(ui: HomeUi) {
                         tint = VGood,
                         onClick = vm::updateAll,
                     )
-                } else if (selectedGroup?.sub != null) {
+                } else if (activeSub != null) {
                     ActionPill(
                         icon = Icons.Default.Refresh,
                         label = tr(R.string.update_group),
                         tint = VGood,
-                        onClick = { vm.updateSubscription(selectedGroup.sub) },
+                        onClick = { vm.updateSubscription(activeSub) },
                     )
                 }
                 if (deadCount > 0 && activeTab != TAB_TOP10) {
