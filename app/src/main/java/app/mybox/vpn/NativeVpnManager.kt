@@ -36,7 +36,7 @@ object NativeVpnManager {
         return runCatching {
             prepareApi30(ctx, profile)
         }.onFailure { err ->
-            AppLog.add("Native VPN prepare failed: ${err.message}")
+            AppLog.add("NativeVPN", "Native VPN prepare failed: ${err.message}")
             _status.value = NativeVpnStatus.Error(err.message ?: "Prepare failed")
         }
     }
@@ -52,14 +52,14 @@ object NativeVpnManager {
                 if (profile.username.isNotBlank()) {
                     builder.setAuthUsernamePassword(profile.username, profile.password, null)
                 } else if (profile.presharedKey.isNotBlank()) {
-                    builder.setAuthPresharedKey(profile.presharedKey.toByteArray(Charsets.UTF_8))
+                    builder.setAuthPsk(profile.presharedKey.toByteArray(Charsets.UTF_8))
                 } else {
                     error("Username/password or pre-shared key is required for IKEv2")
                 }
             }
             NativeVpnType.IPSEC -> {
                 require(profile.presharedKey.isNotBlank()) { "Pre-shared key is required for IPsec" }
-                builder.setAuthPresharedKey(profile.presharedKey.toByteArray(Charsets.UTF_8))
+                builder.setAuthPsk(profile.presharedKey.toByteArray(Charsets.UTF_8))
             }
             NativeVpnType.L2TP -> error("L2TP is managed via Android VPN Settings")
         }
@@ -82,7 +82,7 @@ object NativeVpnManager {
             }
             startApi30(ctx, profile)
         }.onFailure { err ->
-            AppLog.add("Native VPN start failed: ${err.message}")
+            AppLog.add("NativeVPN", "Native VPN start failed: ${err.message}")
             _status.value = NativeVpnStatus.Error(err.message ?: "Start failed")
         }
     }
@@ -92,7 +92,7 @@ object NativeVpnManager {
         val vpnManager = ctx.getSystemService(VpnManager::class.java)
             ?: error("System VpnManager unavailable")
         vpnManager.startProvisionedVpnProfile()
-        AppLog.add("Native VPN (${profile.type.label}) connected: ${profile.name}")
+        AppLog.add("NativeVPN", "Native VPN (${profile.type.label}) connected: ${profile.name}")
         _status.value = NativeVpnStatus.Connected(profile.name)
     }
 
@@ -103,7 +103,7 @@ object NativeVpnManager {
                 vpnManager?.stopProvisionedVpnProfile()
             }
         }
-        AppLog.add("Native VPN disconnected")
+        AppLog.add("NativeVPN", "Native VPN disconnected")
         _status.value = NativeVpnStatus.Disconnected
     }
 }
