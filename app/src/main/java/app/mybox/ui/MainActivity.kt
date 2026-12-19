@@ -10,6 +10,7 @@ import android.graphics.Color as AColor
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,7 +18,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,8 +58,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -75,6 +73,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.input.KeyboardType
@@ -82,10 +81,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.mybox.data.NativeVpnProfile
 import app.mybox.data.Profile
 import app.mybox.data.SplitMode
 import app.mybox.data.Subscription
 import app.mybox.vpn.ExitInfo
+import app.mybox.vpn.NativeVpnManager
 import app.mybox.vpn.Traffic
 import app.mybox.vpn.V2RayVpnService
 import app.mybox.vpn.VpnState
@@ -106,21 +107,68 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun App() {
-    val dark = isSystemInDarkTheme()
     val ctx = LocalContext.current
-    val scheme = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> darkColorScheme()
-        else -> lightColorScheme()
+    val vm: MainViewModel = viewModel()
+    val activeDesign = Design.from(vm.design)
+    val glassBg = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_BG] else AppColors[ColorRole.MAP_BG]
+    val glassCard = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_CARD] else AppColors[ColorRole.MAP_SHEET]
+    val glassAccent = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_ACCENT] else AppColors[ColorRole.MAP_ACCENT]
+    val glassGood = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_GOOD] else AppColors[ColorRole.MAP_GOOD]
+    val glassText = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_TEXT] else AppColors[ColorRole.MAP_TEXT]
+    val glassMuted = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_MUTED] else AppColors[ColorRole.MAP_MUTED]
+    val glassBad = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_BAD] else AppColors[ColorRole.MAP_BAD]
+    val isDarkBg = glassBg.luminance() < 0.5f
+    val readableMuted = if (isDarkBg && glassMuted.luminance() < 0.45f) Color(0xFFB4C5DF) else glassMuted
+    val scheme = if (isDarkBg) {
+        darkColorScheme(
+            primary = glassAccent,
+            onPrimary = glassBg,
+            primaryContainer = glassAccent.copy(alpha = 0.22f),
+            onPrimaryContainer = glassText,
+            secondary = glassGood,
+            onSecondary = glassBg,
+            background = glassBg,
+            onBackground = glassText,
+            surface = glassCard,
+            onSurface = glassText,
+            surfaceVariant = glassCard,
+            onSurfaceVariant = readableMuted,
+            surfaceContainer = glassCard,
+            surfaceContainerLow = glassCard,
+            surfaceContainerHigh = glassCard,
+            surfaceContainerHighest = glassCard,
+            outline = readableMuted.copy(alpha = 0.55f),
+            outlineVariant = readableMuted.copy(alpha = 0.25f),
+            error = glassBad,
+            onError = Color.White,
+        )
+    } else {
+        lightColorScheme(
+            primary = glassAccent,
+            onPrimary = Color.White,
+            primaryContainer = glassAccent.copy(alpha = 0.16f),
+            onPrimaryContainer = glassText,
+            secondary = glassGood,
+            onSecondary = Color.White,
+            background = glassBg,
+            onBackground = glassText,
+            surface = glassCard,
+            onSurface = glassText,
+            surfaceVariant = glassCard,
+            onSurfaceVariant = readableMuted,
+            surfaceContainer = glassCard,
+            surfaceContainerLow = glassCard,
+            surfaceContainerHigh = glassCard,
+            surfaceContainerHighest = glassCard,
+            outline = readableMuted.copy(alpha = 0.55f),
+            outlineVariant = readableMuted.copy(alpha = 0.25f),
+            error = glassBad,
+            onError = Color.White,
+        )
     }
     MaterialTheme(colorScheme = scheme) {
-        Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
-            val vm: MainViewModel = viewModel()
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent, contentColor = glassText) {
             val (locRes, layoutDir) = remember(vm.language) { localizedResources(ctx, vm.language) }
-            val activeDesign = Design.from(vm.design)
-            val glassBg = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_BG] else AppColors[ColorRole.MAP_BG]
-            val glassAccent = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_ACCENT] else AppColors[ColorRole.MAP_ACCENT]
-            val glassGood = if (activeDesign == Design.V2BOX) AppColors[ColorRole.V2_GOOD] else AppColors[ColorRole.MAP_GOOD]
             val status by VpnState.status.collectAsState()
             val snack = remember { SnackbarHostState() }
             LaunchedEffect(vm.message) {
@@ -131,6 +179,32 @@ private fun App() {
             }
             val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                 if (it.resultCode == android.app.Activity.RESULT_OK) V2RayVpnService.start(ctx)
+            }
+            val nativeVpnConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                val pending = NativeVpnManager.pendingProfile
+                NativeVpnManager.pendingProfile = null
+                if (it.resultCode == android.app.Activity.RESULT_OK && pending != null) {
+                    NativeVpnManager.startProvisioned(ctx, pending)
+                }
+            }
+            val connectNativeVpn: (NativeVpnProfile) -> Unit = { p ->
+                NativeVpnManager.prepare(ctx, p).fold(
+                    onSuccess = { intent ->
+                        if (intent != null) {
+                            NativeVpnManager.pendingProfile = p
+                            nativeVpnConsent.launch(intent)
+                        } else {
+                            NativeVpnManager.startProvisioned(ctx, p)
+                        }
+                    },
+                    onFailure = { err -> vm.message = err.message ?: "Failed to prepare VPN" },
+                )
+            }
+            val disconnectNativeVpn: () -> Unit = {
+                NativeVpnManager.disconnect(ctx)
+            }
+            val openSystemVpn: () -> Unit = {
+                ctx.startActivity(Intent(Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             val connectNow: () -> Unit = {
                 if (vm.selectedId == null) {
@@ -164,13 +238,17 @@ private fun App() {
             // V2Box has Settings as a tab of the home screen; World map has a separate page.
             val toSettings = {
                 if (Design.from(vm.design) == Design.V2BOX) {
-                    vm.homeTab = 2
+                    vm.homeTab = 3
                     screen = "home"
                 } else {
                     screen = "settings"
                 }
             }
-            CompositionLocalProvider(LocalStrings provides locRes, LocalLayoutDirection provides layoutDir) {
+            CompositionLocalProvider(
+                LocalStrings provides locRes,
+                LocalLayoutDirection provides layoutDir,
+                LocalContentColor provides glassText,
+            ) {
                 GlassBackdrop(bg = glassBg, accent = glassAccent, good = glassGood) {
                     Box(Modifier.fillMaxSize()) {
                         when (screen) {
@@ -219,10 +297,24 @@ private fun App() {
                                 BackHandler(onBack = toSettings)
                                 ColorsScreen(vm, onBack = toSettings)
                             }
+                            "native_vpn" -> {
+                                BackHandler(onBack = toSettings)
+                                NativeVpnScreen(
+                                    vm = vm,
+                                    onBack = toSettings,
+                                    onConnect = connectNativeVpn,
+                                    onDisconnect = disconnectNativeVpn,
+                                    onOpenSystemVpn = openSystemVpn,
+                                    onCopy = { copyText(ctx, it); vm.message = "Copied" },
+                                )
+                            }
                             else -> HomeHost(
                                 vm = vm,
                                 connectNow = connectNow,
                                 connectOrSwitch = connectOrSwitch,
+                                connectNativeVpn = connectNativeVpn,
+                                disconnectNativeVpn = disconnectNativeVpn,
+                                openSystemVpn = openSystemVpn,
                                 openSettings = { screen = "settings" },
                                 openSub = { screen = it },
                             )
@@ -269,6 +361,9 @@ internal class HomeUi(
     val groups: List<Group>,
     val toggle: () -> Unit,
     val connectOrSwitch: (Profile) -> Unit,
+    val connectNativeVpn: (NativeVpnProfile) -> Unit,
+    val disconnectNativeVpn: () -> Unit,
+    val openSystemVpn: () -> Unit,
     val scanFastest: (Boolean) -> Unit,
     val scan: () -> Unit,
     val importClipboard: () -> Unit,
@@ -284,6 +379,9 @@ private fun HomeHost(
     vm: MainViewModel,
     connectNow: () -> Unit,
     connectOrSwitch: (Profile) -> Unit,
+    connectNativeVpn: (NativeVpnProfile) -> Unit,
+    disconnectNativeVpn: () -> Unit,
+    openSystemVpn: () -> Unit,
     openSettings: () -> Unit,
     openSub: (String) -> Unit,
 ) {
@@ -324,6 +422,9 @@ private fun HomeHost(
             }
         },
         connectOrSwitch = connectOrSwitch,
+        connectNativeVpn = connectNativeVpn,
+        disconnectNativeVpn = disconnectNativeVpn,
+        openSystemVpn = openSystemVpn,
         scanFastest = { auto -> vm.scanFastest(auto) { connectNow() } },
         scan = {
             scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)

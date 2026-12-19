@@ -15,6 +15,7 @@ import app.mybox.core.ConfigBuilder
 import app.mybox.core.GeoFiles
 import app.mybox.core.GeoReader
 import app.mybox.core.LinkParser
+import app.mybox.data.NativeVpnProfile
 import app.mybox.data.Profile
 import app.mybox.data.SplitMode
 import app.mybox.data.Store
@@ -60,6 +61,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Group keys (subscription id or [MANUAL_GROUP]) that are expanded in the list. */
     val expanded = mutableStateListOf<String>()
+
+    val nativeProfiles = mutableStateListOf<NativeVpnProfile>().apply { addAll(store.nativeProfiles) }
+    var selectedNativeId by mutableStateOf(store.activeNativeId)
+        private set
+
+    fun saveNativeProfile(p: NativeVpnProfile) {
+        val idx = nativeProfiles.indexOfFirst { it.id == p.id }
+        if (idx >= 0) nativeProfiles[idx] = p else nativeProfiles.add(p)
+        store.nativeProfiles = nativeProfiles.toList()
+    }
+
+    fun deleteNativeProfile(p: NativeVpnProfile) {
+        nativeProfiles.remove(p)
+        if (selectedNativeId == p.id) selectNativeProfile(null)
+        store.nativeProfiles = nativeProfiles.toList()
+    }
+
+    fun selectNativeProfile(id: String?) {
+        selectedNativeId = id
+        store.activeNativeId = id
+    }
 
     var selectedId by mutableStateOf(store.selectedId)
         private set
