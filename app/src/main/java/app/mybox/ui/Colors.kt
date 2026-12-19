@@ -61,7 +61,7 @@ enum class ColorRole(val design: Design, val label: String, val default: Long) {
     V2_ACCENT(Design.V2BOX, "Accent (ring, switch, download)", 0xFF12C8E6),
     V2_GOOD(Design.V2BOX, "Online / upload / connected", 0xFF2DE0A5),
     V2_TEXT(Design.V2BOX, "Text", 0xFFE8EEF8),
-    V2_MUTED(Design.V2BOX, "Secondary text and icons", 0xFF8EA0BD),
+    V2_MUTED(Design.V2BOX, "Secondary text and icons", 0xFFAEBFD8),
     V2_BAD(Design.V2BOX, "Offline server / disconnect", 0xFFFF6B6B),
 
     MAP_BG(Design.MAP, "Background", 0xFF0B1020),
@@ -69,7 +69,7 @@ enum class ColorRole(val design: Design, val label: String, val default: Long) {
     MAP_DOTS(Design.MAP, "Map dots", 0xFF2A3563),
     MAP_ACCENT(Design.MAP, "Accent (pin, buttons)", 0xFF7C8CFF),
     MAP_TEXT(Design.MAP, "Text", 0xFFE4E8F5),
-    MAP_MUTED(Design.MAP, "Secondary text and icons", 0xFF8E98BD),
+    MAP_MUTED(Design.MAP, "Secondary text and icons", 0xFFACB7D8),
     MAP_GOOD(Design.MAP, "Online ping", 0xFF5CF0A8),
     MAP_BAD(Design.MAP, "Offline server", 0xFFFF6B6B),
 

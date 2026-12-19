@@ -38,6 +38,25 @@ enum class SplitMode {
     EXCEPT_SELECTED,
 }
 
+enum class NativeVpnType(val label: String) {
+    IKEV2("IKEv2"),
+    IPSEC("IPsec"),
+    L2TP("L2TP/IPsec"),
+}
+
+data class NativeVpnProfile(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val type: NativeVpnType,
+    val server: String,
+    val identity: String = "",
+    val username: String = "",
+    val password: String = "",
+    val presharedKey: String = "",
+    val l2tpSecret: String = "",
+    val mtu: Int = 1360,
+)
+
 /** Simple SharedPreferences-backed persistence. */
 class Store(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("mybox", Context.MODE_PRIVATE)
@@ -204,6 +223,40 @@ class Store(context: Context) {
     var glassAlpha: Float
         get() = prefs.getFloat("glass_alpha", 0.26f)
         set(value) = prefs.edit().putFloat("glass_alpha", value).apply()
+
+    var nativeProfiles: List<NativeVpnProfile>
+        get() = readArray("native_vpns").mapNotNull { o ->
+            val type = runCatching { NativeVpnType.valueOf(o.optString("type")) }.getOrNull() ?: return@mapNotNull null
+            NativeVpnProfile(
+                id = o.optString("id").ifEmpty { UUID.randomUUID().toString() },
+                name = o.optString("name"),
+                type = type,
+                server = o.optString("server"),
+                identity = o.optString("identity"),
+                username = o.optString("username"),
+                password = o.optString("password"),
+                presharedKey = o.optString("psk"),
+                l2tpSecret = o.optString("l2tpSecret"),
+                mtu = o.optInt("mtu", 1360),
+            )
+        }
+        set(value) = writeArray("native_vpns", value.map { p ->
+            JSONObject()
+                .put("id", p.id)
+                .put("name", p.name)
+                .put("type", p.type.name)
+                .put("server", p.server)
+                .put("identity", p.identity)
+                .put("username", p.username)
+                .put("password", p.password)
+                .put("psk", p.presharedKey)
+                .put("l2tpSecret", p.l2tpSecret)
+                .put("mtu", p.mtu)
+        })
+
+    var activeNativeId: String?
+        get() = prefs.getString("active_native_vpn", null)
+        set(value) = prefs.edit().putString("active_native_vpn", value).apply()
 
     private fun readArray(key: String): List<JSONObject> {
         val arr = runCatching { JSONArray(prefs.getString(key, "[]")) }.getOrDefault(JSONArray())
