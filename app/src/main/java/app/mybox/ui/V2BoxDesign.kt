@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -133,7 +134,14 @@ internal fun V2BoxHome(ui: HomeUi) {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when (ui.vm.homeTab) {
                             1 -> ConfigsTab(ui)
-                            2 -> SettingsTab(ui)
+                            2 -> NativeVpnTabContent(
+                                vm = ui.vm,
+                                onConnect = ui.connectNativeVpn,
+                                onDisconnect = ui.disconnectNativeVpn,
+                                onOpenSystemVpn = ui.openSystemVpn,
+                                onCopy = ui.copy,
+                            )
+                            3 -> SettingsTab(ui)
                             else -> HomeTab(ui)
                         }
                     }
@@ -166,7 +174,7 @@ private fun HomeTab(ui: HomeUi) {
             Icon(Icons.Default.Layers, null, tint = VAccent, modifier = Modifier.size(30.dp))
             Spacer(Modifier.size(12.dp))
             Text("MY BOX", Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-            IconButton(onClick = { vm.homeTab = 2 }) { Icon(Icons.Default.Settings, "Settings", tint = VMuted) }
+            IconButton(onClick = { vm.homeTab = 3 }) { Icon(Icons.Default.Settings, "Settings", tint = VMuted) }
         }
 
         Text(
@@ -727,7 +735,8 @@ private fun NavBar(vm: MainViewModel) {
     ) {
         NavItem(Modifier.weight(1f), Icons.Default.Home, tr(R.string.tab_home), vm.homeTab == 0) { vm.homeTab = 0 }
         NavItem(Modifier.weight(1f), Icons.Default.Description, tr(R.string.tab_configs), vm.homeTab == 1) { vm.homeTab = 1 }
-        NavItem(Modifier.weight(1f), Icons.Default.Settings, tr(R.string.tab_settings), vm.homeTab == 2) { vm.homeTab = 2 }
+        NavItem(Modifier.weight(1f), Icons.Default.VpnKey, tr(R.string.tab_native_vpn), vm.homeTab == 2) { vm.homeTab = 2 }
+        NavItem(Modifier.weight(1f), Icons.Default.Settings, tr(R.string.tab_settings), vm.homeTab == 3) { vm.homeTab = 3 }
     }
 }
 

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
@@ -107,6 +108,8 @@ internal fun SettingsList(vm: MainViewModel, open: (String) -> Unit) {
     var pickDesign by remember { mutableStateOf(false) }
     var pickLang by remember { mutableStateOf(false) }
     SettingsRow(Icons.Default.Bolt, tr(R.string.auto_connect_title), tr(R.string.auto_connect_sub)) { open("autoconnect") }
+    HorizontalDivider()
+    SettingsRow(Icons.Default.VpnKey, tr(R.string.native_vpn_title), tr(R.string.native_vpn_sub)) { open("native_vpn") }
     HorizontalDivider()
     SettingsRow(Icons.Default.Dns, tr(R.string.network_title), tr(R.string.network_sub)) { open("network") }
     HorizontalDivider()
