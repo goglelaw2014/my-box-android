@@ -66,4 +66,15 @@
     <string name="clean_offline">حذف آفلاین‌ها</string>
     <string name="active_badge">متصل / فعال</string>
     <string name="no_servers_match">هیچ سروری با این فیلتر پیدا نشد.</string>
+    <string name="tab_native_vpn">پروتکل‌ها</string>
+    <string name="native_vpn_title">L2TP / IKEv2 / IPsec</string>
+    <string name="native_vpn_sub">مدیریت و اتصال پروفایل‌های IKEv2، IPsec و L2TP</string>
+    <string name="native_add">افزودن پروفایل</string>
+    <string name="native_edit">ویرایش پروفایل</string>
+    <string name="native_connect">اتصال</string>
+    <string name="native_disconnect">قطع اتصال</string>
+    <string name="native_open_system_vpn">تنظیمات VPN سیستم</string>
+    <string name="native_copy_creds">کپی اطلاعات</string>
+    <string name="native_empty">هنوز پروفایل L2TP، IKEv2 یا IPsec اضافه نکرده‌اید. برای افزودن روی + بزنید.</string>
+    <string name="native_note">پروتکل‌های IKEv2 و IPsec (PSK) در اندروید ۱۱ و بالاتر مستقیماً داخل برنامه متصل می‌شوند. برای L2TP/IPsec (که از اندروید ۱۲ توسط گوگل محدود شده)، می‌توانید مشخصات را اینجا ذخیره و با یک لمس کپی کرده و در تنظیمات VPN سیستم وارد کنید.</string>
 </resources>

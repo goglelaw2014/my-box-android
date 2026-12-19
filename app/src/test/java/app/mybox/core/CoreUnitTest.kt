@@ -1,6 +1,9 @@
 package app.mybox.core
 
 import android.util.Base64
+import app.mybox.data.NativeVpnProfile
+import app.mybox.data.NativeVpnType
+import app.mybox.data.Store
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -93,5 +97,37 @@ class CoreUnitTest {
         val rulesStr = cfg.getJSONObject("routing").getJSONArray("rules").toString()
         assertTrue(rulesStr.contains("domain:example.com"))
         assertFalse(rulesStr.contains("https://"))
+    }
+
+    @Test
+    fun storeNativeVpnProfilesRoundTrip() {
+        val store = Store(RuntimeEnvironment.getApplication())
+        val profiles = listOf(
+            NativeVpnProfile(
+                id = "id-1",
+                name = "Work IKEv2",
+                type = NativeVpnType.IKEV2,
+                server = "vpn.example.com",
+                username = "alice",
+                password = "secret",
+            ),
+            NativeVpnProfile(
+                id = "id-2",
+                name = "Office L2TP",
+                type = NativeVpnType.L2TP,
+                server = "198.51.100.2",
+                presharedKey = "psk123",
+                l2tpSecret = "l2tpsec",
+            ),
+        )
+        store.nativeProfiles = profiles
+        store.activeNativeId = "id-1"
+        val loaded = store.nativeProfiles
+        assertEquals(2, loaded.size)
+        assertEquals(NativeVpnType.IKEV2, loaded[0].type)
+        assertEquals("vpn.example.com", loaded[0].server)
+        assertEquals(NativeVpnType.L2TP, loaded[1].type)
+        assertEquals("psk123", loaded[1].presharedKey)
+        assertEquals("id-1", store.activeNativeId)
     }
 }

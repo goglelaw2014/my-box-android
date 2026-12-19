@@ -66,4 +66,15 @@
     <string name="clean_offline">Clean offline</string>
     <string name="active_badge">Active</string>
     <string name="no_servers_match">No servers match your filter.</string>
+    <string name="tab_native_vpn">VPN</string>
+    <string name="native_vpn_title">L2TP / IKEv2 / IPsec</string>
+    <string name="native_vpn_sub">Built-in IKEv2, IPsec, and L2TP profiles</string>
+    <string name="native_add">Add profile</string>
+    <string name="native_edit">Edit profile</string>
+    <string name="native_connect">Connect</string>
+    <string name="native_disconnect">Disconnect</string>
+    <string name="native_open_system_vpn">Open Android VPN Settings</string>
+    <string name="native_copy_creds">Copy details</string>
+    <string name="native_empty">No L2TP, IKEv2 or IPsec profiles yet. Tap + to add one.</string>
+    <string name="native_note">IKEv2 and IPsec (PSK) connect directly inside MY BOX on Android 11+. For L2TP/IPsec (removed by Google in Android 12+), save profiles here, copy credentials in one tap, and open Android VPN settings.</string>
 </resources>
